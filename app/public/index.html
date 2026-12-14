@@ -68,6 +68,7 @@
   </section>
 
   <div class="meta">
+    <span class="pill">total votes <b id="total">{{TOTAL}}</b></span>
     <span class="pill">version <b>{{VERSION}}</b></span>
     <span class="pill">pod <b>{{POD}}</b></span>
     <span class="pill">database <b>{{DB}}</b></span>
@@ -79,6 +80,7 @@
     const votes = await res.json();
     document.getElementById('cats').textContent = votes.cats;
     document.getElementById('dogs').textContent = votes.dogs;
+    document.getElementById('total').textContent = votes.cats + votes.dogs;
   }
 </script>
 </body>

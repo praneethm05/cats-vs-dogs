@@ -41,7 +41,8 @@ function page() {
     .replace("{{POD}}", os.hostname())
     .replace("{{DB}}", process.env.DB_USER ? `connected as ${process.env.DB_USER}` : "not configured")
     .replace("{{CATS}}", votes.cats)
-    .replace("{{DOGS}}", votes.dogs);
+    .replace("{{DOGS}}", votes.dogs)
+    .replace("{{TOTAL}}", votes.cats + votes.dogs);
 }
 
 function handler(req, res) {

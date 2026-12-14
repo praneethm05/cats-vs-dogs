@@ -41,3 +41,10 @@ test("unknown animal is rejected", async () => {
   assert.strictEqual(res.status, 400);
   server.close();
 });
+
+test("home page shows total votes", async () => {
+  const server = await start();
+  const res = await fetch(`http://localhost:${server.address().port}/`);
+  assert.ok((await res.text()).includes("total votes"));
+  server.close();
+});
