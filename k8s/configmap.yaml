@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cats-vs-dogs-config
+data:
+  APP_TITLE: "Cats vs Dogs - Christ University"
+  LOG_LEVEL: "info"

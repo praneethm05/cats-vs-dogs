@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vote-report
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: report
+          image: curlimages/curl:8.11.1
+          command: ["sh", "-c"]
+          args:
+            - echo "Vote report at $(date)";
+              curl -s http://cats-vs-dogs/health; echo;
+              curl -s http://cats-vs-dogs/api/votes; echo

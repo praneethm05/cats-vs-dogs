@@ -1,0 +1,20 @@
+replicaCount: 2
+
+image:
+  repository: praneethm05/cats-vs-dogs
+  tag: "1.0"
+
+service:
+  nodePort: 30081
+
+config:
+  appTitle: "Cats vs Dogs (Helm v2)"
+  logLevel: info
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi

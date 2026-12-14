@@ -1,0 +1,76 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+
+env:
+  IMAGE: praneethm05/cats-vs-dogs
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+        working-directory: app
+      - name: Build Docker image
+        run: docker build -t $IMAGE:ci app
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: npm test
+        working-directory: app
+      - name: Container smoke test
+        run: |
+          docker build -t $IMAGE:ci app
+          docker run -d -p 3000:3000 --name app $IMAGE:ci
+          sleep 3
+          curl -sf localhost:3000/health
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: tag
+        run: echo "tag=2.${{ github.run_number }}" >> $GITHUB_OUTPUT
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and push image
+        run: |
+          TAG=${{ steps.tag.outputs.tag }}
+          docker build -t $IMAGE:$TAG -t $IMAGE:latest --build-arg APP_VERSION=$TAG app
+          docker push $IMAGE:$TAG
+          docker push $IMAGE:latest
+
+  deploy:
+    needs: publish
+    runs-on: self-hosted
+    steps:
+      - name: Deploy to Kubernetes
+        run: |
+          TAG=${{ needs.publish.outputs.tag }}
+          kubectl set image deployment/cats-vs-dogs app=$IMAGE:$TAG
+          kubectl annotate deployment cats-vs-dogs kubernetes.io/change-cause="CI run ${{ github.run_number }}: image $TAG" --overwrite
+          kubectl rollout status deployment/cats-vs-dogs --timeout=180s
+      - name: Check the new version
+        run: |
+          kubectl get pods -l app=cats-vs-dogs
+          kubectl run check-${{ github.run_number }} --rm -i --restart=Never --image=curlimages/curl:8.11.1 -- \
+            curl -s http://cats-vs-dogs/health

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #ececea;
+    color: #555553;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 1120px; width: min(92%, calc(100% - 32px)); margin: 0 auto; padding: 4.5rem 0; }
+  h1, h2 { font-family: 'Space Grotesk', sans-serif; color: #111; letter-spacing: -0.02em; line-height: 1.15; }
+  h1 { font-size: clamp(2.4rem, 6vw, 4rem); }
+  .lead { margin-top: 0.75rem; max-width: 34rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 3rem; }
+  .card {
+    background: #f5f5f2;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+    padding: 1.75rem;
+  }
+  .emoji { font-size: 2.5rem; }
+  .card h2 { font-size: 1.5rem; margin-top: 0.75rem; }
+  .count { font-family: 'Space Grotesk', sans-serif; font-size: 2.75rem; font-weight: 700; color: #111; margin: 0.5rem 0 1.25rem; }
+  .button {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 2.75rem; padding: 0 1.25rem; border-radius: 10px;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    background: #111; color: #f5f5f2; border: 1px solid #111;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+  .button:hover { background: #2a2a2a; }
+  .button:active { transform: translateY(1px); }
+  .button--ghost { background: #f5f5f2; color: #111; border-color: rgba(0, 0, 0, 0.16); }
+  .button--ghost:hover { background: #fff; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2.5rem; font-size: 0.85rem; }
+  .pill { background: #f5f5f2; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 999px; padding: 0.3rem 0.85rem; }
+  .pill b { color: #111; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{TITLE}}</h1>
+  <p class="lead">Pick a side. Every vote is counted by the pod that serves you.</p>
+
+  <section class="cards">
+    <div class="card">
+      <div class="emoji">🐱</div>
+      <h2>Cats</h2>
+      <div class="count" id="cats">{{CATS}}</div>
+      <button class="button" onclick="vote('cats')">Vote for cats</button>
+    </div>
+    <div class="card">
+      <div class="emoji">🐶</div>
+      <h2>Dogs</h2>
+      <div class="count" id="dogs">{{DOGS}}</div>
+      <button class="button button--ghost" onclick="vote('dogs')">Vote for dogs</button>
+    </div>
+  </section>
+
+  <div class="meta">
+    <span class="pill">version <b>{{VERSION}}</b></span>
+    <span class="pill">pod <b>{{POD}}</b></span>
+    <span class="pill">database <b>{{DB}}</b></span>
+  </div>
+</main>
+<script>
+  async function vote(animal) {
+    const res = await fetch('/vote/' + animal, { method: 'POST' });
+    const votes = await res.json();
+    document.getElementById('cats').textContent = votes.cats;
+    document.getElementById('dogs').textContent = votes.dogs;
+  }
+</script>
+</body>
+</html>
