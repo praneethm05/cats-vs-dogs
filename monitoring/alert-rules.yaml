@@ -1,0 +1,39 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cats-vs-dogs-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: cats-vs-dogs
+      rules:
+        - alert: CatsVsDogsDown
+          expr: sum(up{job="cats-vs-dogs"}) == 0 or absent(up{job="cats-vs-dogs"})
+          for: 30s
+          labels:
+            severity: critical
+          annotations:
+            summary: Cats vs Dogs app is down
+            description: No Cats vs Dogs pod has answered Prometheus for 30 seconds.
+        - alert: CatsVsDogsHighCPU
+          expr: |
+            sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="default", container="app", pod=~"cats-vs-dogs-.*"}[1m]))
+              / 0.25 > 0.8
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: Cats vs Dogs pod is using a lot of CPU
+            description: "{{ $labels.pod }} is above 80% of its 250m CPU limit."
+        - alert: CatsVsDogsHighMemory
+          expr: |
+            sum by (pod) (container_memory_working_set_bytes{namespace="default", container="app", pod=~"cats-vs-dogs-.*"})
+              / (128 * 1024 * 1024) > 0.8
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: Cats vs Dogs pod is using a lot of memory
+            description: "{{ $labels.pod }} is above 80% of its 128Mi memory limit."

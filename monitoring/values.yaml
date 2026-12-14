@@ -1,0 +1,35 @@
+grafana:
+  adminPassword: catsdogs
+  grafana.ini:
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+  sidecar:
+    dashboards:
+      enabled: true
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 1m
+    route:
+      receiver: "null"
+      group_by: [alertname]
+      group_wait: 10s
+      group_interval: 30s
+      repeat_interval: 1h
+      routes:
+        - receiver: ops-team
+          matchers:
+            - alertname =~ "CatsVsDogs.*"
+    receivers:
+      - name: "null"
+      - name: ops-team
+        webhook_configs:
+          - url: http://alert-receiver.monitoring:8080/
+            send_resolved: true
